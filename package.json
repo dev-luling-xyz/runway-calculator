@@ -1,0 +1,14 @@
+{
+  "name": "runway-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent-first deterministic startup runway calculator (formula runway-1) for dev.luling.xyz",
+  "main": "compute.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

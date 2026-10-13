@@ -1,1184 +1,182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta
-    name="description"
-    content="Calculate your startup runway. Determine how long you can survive without income and when it's safe to start your business. Free runway calculator for entrepreneurs and side project founders."
-  />
-  <meta
-    name="keywords"
-    content="runway calculator, startup runway, quit job calculator, financial runway, side hustle safety, business runway"
-  />
-  <link rel="canonical" href="https://dev.luling.xyz/runway-calculator/" />
-  <title>Runway Calculator - Know When It's Safe to Start Your Business</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>runway-calculator — Agent-first startup runway</title>
+  <meta name="description" content="Deterministic startup personal runway calculator for AI Agents. JSON API: POST/GET /compute. formula_id runway-1. Discover via agents.json and llms.txt." />
+  <meta name="robots" content="index,follow" />
+  <link rel="alternate" type="application/json" href="agents.json" title="agents.json" />
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
-
     :root {
-      --bg-primary: #ffffff;
-      --bg-secondary: #fafafa;
-      --bg-tertiary: #f0f0f0;
-      --text-primary: #000000;
-      --text-secondary: #666666;
-      --text-tertiary: #999999;
-      --border-primary: #e0e0e0;
-      --border-light: #e0e0e0;
-      --accent-primary: #000000;
-      --accent-hover: #333333;
-      --error: #dc2626;
-      --success: #16a34a;
-      --warning: #ca8a04;
-      --info: #2563eb;
-      --shadow: rgba(0, 0, 0, 0.1);
-      --transition-fast: 0.15s ease;
-      --transition-normal: 0.3s ease;
+      color-scheme: light dark;
+      --bg: #f6f5f1;
+      --fg: #1a1a1a;
+      --muted: #5c5c5c;
+      --border: #d8d5cc;
+      --link: #0b57d0;
+      --link-visited: #5b3cc4;
+      --code-bg: #ebe8e0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --fg: #e8e6e1;
+        --muted: #a3a09a;
+        --border: #2e2e2e;
+        --link: #8ab4f8;
+        --link-visited: #c58af9;
+        --code-bg: #1e1e1e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2.5rem 1.25rem 3rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 40rem;
+      margin: 0 auto;
     }
 
-    [data-theme="dark"] {
-      --bg-primary: #1a1a1a;
-      --bg-secondary: #242424;
-      --bg-tertiary: #2e2e2e;
-      --text-primary: #ffffff;
-      --text-secondary: #a0a0a0;
-      --text-tertiary: #707070;
-      --border-primary: #3a3a3a;
-      --border-light: #2e2e2e;
-      --accent-primary: #4a9eff;
-      --accent-hover: #6bb3ff;
-      --error: #ff6b6b;
-      --success: #4ade80;
-      --warning: #fbbf24;
-      --info: #60a5fa;
-      --shadow: rgba(0, 0, 0, 0.3);
+    .site-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 0 0 1.5rem;
+    }
+    .site-header h1,
+    .site-header .site-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .site-header .site-title:hover { text-decoration: none; color: var(--fg); }
+    .site-header .site-title:visited { color: var(--fg); }
+    .site-header .top-nav {
+      margin: 0;
+      flex-shrink: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .site-header .top-nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .site-header .top-nav a:hover { color: var(--link); text-decoration: underline; }
+    .site-header .top-nav .sep {
+      margin: 0 0.45rem;
+      color: var(--border);
     }
 
-    * {
+    p {
+      margin: 0 0 1.5rem;
+      color: var(--fg);
+    }
+    p.meta {
+      margin: 1.5rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    ul {
+      list-style: none;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
     }
-
-    body {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      transition: background var(--transition-normal), color var(--transition-normal);
-      min-height: 100vh;
+    li {
+      padding: 0.55rem 0;
     }
-
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
+    li + li {
+      margin-top: 0.15rem;
     }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--bg-primary);
-      border-bottom: 1px solid var(--border-primary);
-      padding: 1rem 0;
+    a {
+      color: var(--link);
+      text-decoration: none;
     }
-
-    .header-inner {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 0 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    a:hover { text-decoration: underline; }
+    a:visited { color: var(--link-visited); }
+    code {
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      font-size: 0.92em;
     }
-
-    .logo {
+    .hint {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    footer.related {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    footer.related .label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+    }
+    footer.related nav {
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
+      gap: 0.35rem;
     }
-
-    .logo-text {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text-primary);
+    footer.related a {
+      color: var(--muted);
     }
-
-    .logo-subtitle {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-    }
-
-    .theme-toggle, .help-btn {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-primary);
-      padding: 0.5rem 1rem;
-      font-family: inherit;
-      font-size: 0.875rem;
-      cursor: pointer;
-      transition: background var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .theme-toggle:hover, .help-btn:hover {
-      background: var(--border-primary);
-    }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .hero h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    .hero p {
-      color: var(--text-secondary);
-      font-size: 0.875rem;
-    }
-
-    /* Section */
-    .section {
-      margin-bottom: 2rem;
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .section-title .emoji {
-      font-size: 1.25rem;
-    }
-
-    .card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-primary);
-      padding: 1.5rem;
-    }
-
-    /* Expense Grid */
-    .expense-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .input-group {
-      margin-bottom: 1rem;
-    }
-
-    .input-group:last-child {
-      margin-bottom: 0;
-    }
-
-    label {
-      display: block;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.5rem;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-prefix {
-      position: absolute;
-      left: 0.75rem;
-      color: var(--text-tertiary);
-      font-size: 0.875rem;
-      pointer-events: none;
-    }
-
-    .input-suffix {
-      position: absolute;
-      right: 0.75rem;
-      color: var(--text-tertiary);
-      font-size: 0.75rem;
-      pointer-events: none;
-    }
-
-    input[type="number"] {
-      width: 100%;
-      padding: 0.75rem 0.75rem 0.75rem 2rem;
-      font-family: inherit;
-      font-size: 0.875rem;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-primary);
-      border-radius: 2px;
-      color: var(--text-primary);
-      transition: border-color var(--transition-fast);
-    }
-
-    input[type="number"]:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-    }
-
-    input[type="number"].no-prefix {
-      padding-left: 0.75rem;
-    }
-
-    input[type="number"].with-suffix {
-      padding-right: 3rem;
-    }
-
-    /* Total Display */
-    .total-display {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-primary);
-      margin-top: 1rem;
-    }
-
-    .total-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .total-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    /* Runway Display */
-    .runway-display {
-      text-align: center;
-      padding: 2rem;
-      background: var(--bg-primary);
-      border: 2px solid var(--border-primary);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .runway-display.safe {
-      border-color: var(--success);
-    }
-
-    .runway-display.caution {
-      border-color: var(--warning);
-    }
-
-    .runway-display.danger {
-      border-color: var(--error);
-    }
-
-    .runway-months {
-      font-size: 3rem;
-      font-weight: 700;
-      line-height: 1;
-      margin-bottom: 0.5rem;
-    }
-
-    .runway-display.safe .runway-months {
-      color: var(--success);
-    }
-
-    .runway-display.caution .runway-months {
-      color: var(--warning);
-    }
-
-    .runway-display.danger .runway-months {
-      color: var(--error);
-    }
-
-    .runway-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: 1rem;
-    }
-
-    /* Runway Bar */
-    .runway-bar {
-      height: 12px;
-      background: var(--bg-tertiary);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 1rem;
-    }
-
-    .runway-bar-fill {
-      height: 100%;
-      background: linear-gradient(to right, var(--success), var(--warning), var(--error));
-      border-radius: 6px;
-      transition: width var(--transition-normal);
-    }
-
-    .runway-markers {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--text-tertiary);
-      margin-top: 0.5rem;
-    }
-
-    /* Status Badge */
-    .status-badge {
-      display: inline-block;
-      padding: 0.375rem 0.75rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .status-badge.safe {
-      background: var(--success);
-      color: white;
-    }
-
-    .status-badge.caution {
-      background: var(--warning);
-      color: black;
-    }
-
-    .status-badge.danger {
-      background: var(--error);
-      color: white;
-    }
-
-    /* Recommendation */
-    .recommendation {
-      margin-top: 1rem;
-      padding: 1rem;
-      background: var(--bg-tertiary);
-      border-left: 3px solid;
-      font-size: 0.875rem;
-    }
-
-    .recommendation.safe {
-      border-color: var(--success);
-    }
-
-    .recommendation.caution {
-      border-color: var(--warning);
-    }
-
-    .recommendation.danger {
-      border-color: var(--error);
-    }
-
-    .recommendation strong {
-      color: var(--text-primary);
-    }
-
-    /* Target Section */
-    .target-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-primary);
-      padding: 1.5rem;
-      margin-top: 1rem;
-    }
-
-    .target-input-group {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .target-input-group input {
-      flex: 1;
-    }
-
-    .target-btn {
-      padding: 0.75rem 1rem;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-primary);
-      font-family: inherit;
-      font-size: 0.875rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background var(--transition-fast);
-    }
-
-    .target-btn:hover {
-      background: var(--border-primary);
-    }
-
-    .target-result {
-      padding: 1rem;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-primary);
-    }
-
-    .target-result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--border-primary);
-    }
-
-    .target-result-row:last-child {
-      border-bottom: none;
-    }
-
-    .target-result-label {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .target-result-value {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    /* Actions */
-    .actions {
-      display: flex;
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 0.75rem 1rem;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-primary);
-      cursor: pointer;
-      transition: background var(--transition-fast), border-color var(--transition-fast);
-      text-align: center;
-      text-decoration: none;
-      color: var(--text-primary);
-      display: inline-block;
-    }
-
-    .btn:hover {
-      background: var(--border-primary);
-      border-color: var(--accent-primary);
-    }
-
-    .btn-primary {
-      background: var(--accent-primary);
-      color: var(--bg-primary);
-      border-color: var(--accent-primary);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    /* Info Box */
-    .info-box {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-primary);
-      padding: 1rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: 2rem;
-    }
-
-    .info-box strong {
-      color: var(--text-primary);
-    }
-
-    /* Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    .modal-content {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-primary);
-      max-width: 500px;
-      width: 100%;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--border-primary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-title {
-      font-weight: 600;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--text-secondary);
-      padding: 0;
-      width: 1.5rem;
-      height: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-body {
-      padding: 1.5rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .modal-body h3 {
-      font-size: 0.875rem;
-      font-weight: 600;
-      margin-top: 1rem;
-      margin-bottom: 0.5rem;
-      color: var(--text-primary);
-    }
-
-    .modal-body h3:first-child {
-      margin-top: 0;
-    }
-
-    .modal-body p {
-      margin-bottom: 0.75rem;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      background: var(--accent-primary);
-      color: var(--bg-primary);
-      padding: 0.75rem 1rem;
-      font-size: 0.875rem;
-      border-radius: 2px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity var(--transition-fast), transform var(--transition-fast);
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Footer */
-    footer {
-      margin-top: 3rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-primary);
-      text-align: center;
-      color: var(--text-tertiary);
-      font-size: 0.75rem;
-    }
-
-    footer a {
-      color: var(--text-secondary);
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 600px) {
-      .expense-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .target-input-group {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .runway-months {
-        font-size: 2.5rem;
-      }
+    footer.related a:hover {
+      color: var(--link);
     }
   </style>
-  <script src="/analytics.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="logo">
-        <span class="logo-text">Runway Calculator</span>
-        <span class="logo-subtitle">Know when it's safe to launch</span>
-      </div>
-      <div class="header-actions">
-        <button class="help-btn" id="helpBtn" aria-label="Help">?</button>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="hero">
-      <h1>Startup Runway Calculator</h1>
-      <p>Don't build out of desperation. Know your numbers.</p>
-    </div>
-
-    <!-- Monthly Expenses -->
-    <div class="section">
-      <h2 class="section-title">
-        <span class="emoji">📊</span>
-        Monthly Expenses
-      </h2>
-      <div class="card">
-        <div class="expense-grid">
-          <div class="input-group">
-            <label for="rent">Rent / Mortgage</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="rent" value="1500" min="0" step="50" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="food">Food & Groceries</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="food" value="600" min="0" step="25" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="utilities">Utilities</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="utilities" value="200" min="0" step="10" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="insurance">Insurance</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="insurance" value="300" min="0" step="25" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="transportation">Transportation</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="transportation" value="400" min="0" step="25" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="other">Other Expenses</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="other" value="500" min="0" step="50" />
-            </div>
-          </div>
-        </div>
-        <div class="total-display">
-          <span class="total-label">Total Monthly Burn</span>
-          <span class="total-value" id="totalBurn">$3,500</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Current Savings -->
-    <div class="section">
-      <h2 class="section-title">
-        <span class="emoji">💰</span>
-        Current Savings
-      </h2>
-      <div class="card">
-        <div class="expense-grid">
-          <div class="input-group">
-            <label for="emergencyFund">Emergency Fund</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="emergencyFund" value="15000" min="0" step="500" />
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="investments">Investments / Other</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="investments" value="10000" min="0" step="500" />
-            </div>
-          </div>
-        </div>
-        <div class="total-display">
-          <span class="total-label">Total Runway Funds</span>
-          <span class="total-value" id="totalFunds">$25,000</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Side Project Costs -->
-    <div class="section">
-      <h2 class="section-title">
-        <span class="emoji">🚀</span>
-        Side Project Costs (Optional)
-      </h2>
-      <div class="card">
-        <div class="expense-grid">
-          <div class="input-group">
-            <label for="domain">Domain / Hosting</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="domain" value="20" min="0" step="5" class="with-suffix" />
-              <span class="input-suffix">/mo</span>
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="software">Software / Tools</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="software" value="50" min="0" step="5" class="with-suffix" />
-              <span class="input-suffix">/mo</span>
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="ads">Ads / Promotion</label>
-            <div class="input-wrapper">
-              <span class="input-prefix">$</span>
-              <input type="number" id="ads" value="100" min="0" step="25" class="with-suffix" />
-              <span class="input-suffix">/mo</span>
-            </div>
-          </div>
-        </div>
-        <div class="total-display">
-          <span class="total-label">Additional Monthly Costs</span>
-          <span class="total-value" id="totalProject">$170</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Runway Result -->
-    <div class="section">
-      <h2 class="section-title">
-        <span class="emoji">✈️</span>
-        Your Runway
-      </h2>
-      <div class="runway-display" id="runwayDisplay">
-        <div class="runway-months" id="runwayMonths">7</div>
-        <div class="runway-label">months of runway without income</div>
-        <div class="status-badge" id="statusBadge">Caution</div>
-
-        <div class="runway-bar">
-          <div class="runway-bar-fill" id="runwayBar" style="width: 35%;"></div>
-        </div>
-        <div class="runway-markers">
-          <span>0 mo</span>
-          <span>6 mo</span>
-          <span>12 mo</span>
-          <span>18+ mo</span>
-        </div>
-
-        <div class="recommendation" id="recommendation">
-          <strong>Recommendation:</strong> Keep your job and build during the first 2 hours of each day. Your runway is tight—build slowly and safely.
-        </div>
-      </div>
-    </div>
-
-    <!-- Target Calculator -->
-    <div class="section">
-      <h2 class="section-title">
-        <span class="emoji">🎯</span>
-        Target for Safe Launch
-      </h2>
-      <div class="target-card">
-        <div class="target-input-group">
-          <label for="targetMonths">I want months of runway:</label>
-          <input type="number" id="targetMonths" value="12" min="3" max="36" class="no-prefix" style="width: 100px; padding: 0.75rem;" />
-          <button class="target-btn" id="calculateTarget">Calculate</button>
-        </div>
-        <div class="target-result" id="targetResult" style="display: none;">
-          <div class="target-result-row">
-            <span class="target-result-label">Required savings for 12 months:</span>
-            <span class="target-result-value" id="requiredSavings">$44,040</span>
-          </div>
-          <div class="target-result-row">
-            <span class="target-result-label">Additional savings needed:</span>
-            <span class="target-result-value" id="additionalSavings">$19,040</span>
-          </div>
-          <div class="target-result-row">
-            <span class="target-result-label">At $500/month savings:</span>
-            <span class="target-result-value" id="timeToSave">38 months</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Actions -->
-    <div class="actions">
-      <button class="btn" id="resetBtn">Reset</button>
-      <button class="btn btn-primary" id="shareBtn">Share</button>
-    </div>
-
-    <!-- Info Box -->
-    <div class="info-box">
-      <strong>Why this matters:</strong> Building out of desperation leads to poor decisions. When you're broke, you take shortcuts, spam people, and make choices that repel customers. Secure your runway first, then build with peace of mind.
-    </div>
-
-    <footer>
-      <p>
-        Don't quit your job in desperation. Build smart.
-        <a href="https://dev.luling.xyz/">dev.luling.xyz</a>
-      </p>
+  <main>
+    <header class="site-header">
+      <h1>runway-calculator</h1>
+      <nav class="top-nav" aria-label="Site">
+        <a href="/">projects</a><span class="sep">·</span><a href="/ablog/">blog</a>
+      </nav>
+    </header>
+    <p>
+      Agent-first deterministic calculator for personal startup runway
+      (months of funds ÷ monthly burn, status bands, and target savings plan).
+      No human calculator UI — Agents should call <code>POST /compute</code> or
+      <code>GET /compute</code> and read the machine contracts below.
+    </p>
+    <ul>
+      <li><a href="agents.json">agents.json</a> <span class="hint">— tool registry</span></li>
+      <li><a href="agent.md">agent.md</a> <span class="hint">— how Agents should call and evaluate</span></li>
+      <li><a href="llms.txt">llms.txt</a> <span class="hint">— short discovery for LLMs</span></li>
+      <li><a href="schemas/input.json">schemas/input.json</a></li>
+      <li><a href="schemas/output.json">schemas/output.json</a></li>
+      <li><a href="fixtures.json">fixtures.json</a> <span class="hint">— golden tests</span></li>
+      <li><a href="/health">/health</a></li>
+    </ul>
+    <p class="meta">formula_id: <code>runway-1</code> · deterministic · version 1.0.0</p>
+    <footer class="related">
+      <span class="label">related</span>
+      <nav>
+        <a href="/app-revenue-calculator/">App Revenue Calculator</a>
+        <a href="/morning-planner/">Morning Planner</a>
+        <a href="/influencer-roi-calculator/">Influencer ROI Calculator</a>
+        <a href="https://x.com/hnss">@hnss</a>
+      </nav>
     </footer>
-  </div>
-
-  <!-- Help Modal -->
-  <div class="modal" id="helpModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title">How to Use</h2>
-        <button class="modal-close" id="closeHelp">&times;</button>
-      </div>
-      <div class="modal-body">
-        <h3>Monthly Expenses</h3>
-        <p>Enter all your fixed monthly costs—rent, food, utilities, insurance, and anything else you need to survive.</p>
-
-        <h3>Current Savings</h3>
-        <p>Money you can use to support yourself while building. This includes emergency funds and accessible investments.</p>
-
-        <h3>Side Project Costs</h3>
-        <p>Optional: Domain, hosting, software subscriptions, and marketing costs for your business.</p>
-
-        <h3>Runway Status</h3>
-        <p><strong>Green (12+ months):</strong> Safe to launch or go part-time</p>
-        <p><strong>Yellow (6-12 months):</strong> Proceed with caution, keep income streams</p>
-        <p><strong>Red (&lt;6 months):</strong> Not safe to quit—keep your day job</p>
-
-        <h3>Pro Tip</h3>
-        <p>Use the first 2 hours of each day to build while keeping your job. This prevents desperation-driven decisions.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast">Link copied to clipboard!</div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      // Elements
-      const inputs = {
-        rent: document.getElementById("rent"),
-        food: document.getElementById("food"),
-        utilities: document.getElementById("utilities"),
-        insurance: document.getElementById("insurance"),
-        transportation: document.getElementById("transportation"),
-        other: document.getElementById("other"),
-        emergencyFund: document.getElementById("emergencyFund"),
-        investments: document.getElementById("investments"),
-        domain: document.getElementById("domain"),
-        software: document.getElementById("software"),
-        ads: document.getElementById("ads"),
-      };
-
-      const displayEls = {
-        totalBurn: document.getElementById("totalBurn"),
-        totalFunds: document.getElementById("totalFunds"),
-        totalProject: document.getElementById("totalProject"),
-        runwayMonths: document.getElementById("runwayMonths"),
-        runwayDisplay: document.getElementById("runwayDisplay"),
-        runwayBar: document.getElementById("runwayBar"),
-        statusBadge: document.getElementById("statusBadge"),
-        recommendation: document.getElementById("recommendation"),
-        targetMonths: document.getElementById("targetMonths"),
-        calculateTarget: document.getElementById("calculateTarget"),
-        targetResult: document.getElementById("targetResult"),
-        requiredSavings: document.getElementById("requiredSavings"),
-        additionalSavings: document.getElementById("additionalSavings"),
-        timeToSave: document.getElementById("timeToSave"),
-      };
-
-      const themeToggle = document.getElementById("themeToggle");
-      const themeIcon = document.getElementById("themeIcon");
-      const helpBtn = document.getElementById("helpBtn");
-      const helpModal = document.getElementById("helpModal");
-      const closeHelp = document.getElementById("closeHelp");
-      const resetBtn = document.getElementById("resetBtn");
-      const shareBtn = document.getElementById("shareBtn");
-      const toast = document.getElementById("toast");
-
-      // Default state
-      const defaults = {
-        rent: 1500,
-        food: 600,
-        utilities: 200,
-        insurance: 300,
-        transportation: 400,
-        other: 500,
-        emergencyFund: 15000,
-        investments: 10000,
-        domain: 20,
-        software: 50,
-        ads: 100,
-        targetMonths: 12,
-      };
-
-      // Format currency
-      function formatCurrency(amount) {
-        return new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency: "USD",
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0,
-        }).format(amount);
-      }
-
-      // Format number
-      function formatNumber(num) {
-        return new Intl.NumberFormat("en-US").format(Math.round(num));
-      }
-
-      // Load from URL or localStorage
-      function loadState() {
-        const params = new URLSearchParams(window.location.search);
-        const saved = localStorage.getItem("runway-calculator-state");
-
-        let state = { ...defaults };
-
-        // Try URL params first
-        if (params.toString()) {
-          for (const key in defaults) {
-            const val = params.get(key);
-            if (val !== null) {
-              state[key] = parseFloat(val) || 0;
-            }
-          }
-        } else if (saved) {
-          try {
-            state = { ...state, ...JSON.parse(saved) };
-          } catch (e) {
-            // Ignore parse errors
-          }
-        }
-
-        return state;
-      }
-
-      // Save state to URL and localStorage
-      function saveState(state) {
-        const url = new URL(window.location);
-        for (const key in state) {
-          if (key !== "targetMonths") {
-            url.searchParams.set(key, state[key]);
-          }
-        }
-        window.history.replaceState({}, "", url);
-        localStorage.setItem("runway-calculator-state", JSON.stringify(state));
-      }
-
-      // Get values from inputs
-      function getState() {
-        const state = {};
-        for (const key in inputs) {
-          state[key] = parseFloat(inputs[key].value) || 0;
-        }
-        state.targetMonths = parseInt(displayEls.targetMonths.value) || 12;
-        return state;
-      }
-
-      // Set values to inputs
-      function setState(state) {
-        for (const key in inputs) {
-          inputs[key].value = state[key] !== undefined ? state[key] : defaults[key];
-        }
-        displayEls.targetMonths.value = state.targetMonths || defaults.targetMonths;
-      }
-
-      // Calculate and display
-      function calculate() {
-        const state = getState();
-
-        // Calculate totals
-        const monthlyBurn = state.rent + state.food + state.utilities +
-                           state.insurance + state.transportation + state.other;
-        const totalFunds = state.emergencyFund + state.investments;
-        const projectCosts = state.domain + state.software + state.ads;
-        const totalMonthlyBurn = monthlyBurn + projectCosts;
-
-        // Calculate runway
-        const runwayMonths = totalMonthlyBurn > 0 ? Math.floor(totalFunds / totalMonthlyBurn) : 0;
-
-        // Update displays
-        displayEls.totalBurn.textContent = formatCurrency(totalMonthlyBurn);
-        displayEls.totalFunds.textContent = formatCurrency(totalFunds);
-        displayEls.totalProject.textContent = formatCurrency(projectCosts);
-        displayEls.runwayMonths.textContent = runwayMonths;
-
-        // Determine status
-        let status = "danger";
-        let badgeText = "Danger";
-        let recommendation = "";
-
-        if (runwayMonths >= 12) {
-          status = "safe";
-          badgeText = "Safe";
-          recommendation = "<strong>Recommendation:</strong> You have a solid runway. You can consider going part-time or dedicating more focused time to your project. Build with confidence.";
-        } else if (runwayMonths >= 6) {
-          status = "caution";
-          badgeText = "Caution";
-          recommendation = "<strong>Recommendation:</strong> Keep your job and build during the first 2 hours of each day. Your runway is workable but tight—build steadily and safely.";
-        } else {
-          status = "danger";
-          badgeText = "Danger";
-          recommendation = "<strong>Recommendation:</strong> Do NOT quit your job. You're building from a position of weakness. Focus on saving more and building during early mornings.";
-        }
-
-        // Update status display
-        displayEls.runwayDisplay.className = "runway-display " + status;
-        displayEls.statusBadge.className = "status-badge " + status;
-        displayEls.statusBadge.textContent = badgeText;
-        displayEls.recommendation.className = "recommendation " + status;
-        displayEls.recommendation.innerHTML = recommendation;
-
-        // Update bar (18 months = 100%)
-        const barPercent = Math.min((runwayMonths / 18) * 100, 100);
-        displayEls.runwayBar.style.width = barPercent + "%";
-
-        // Update target result
-        updateTargetCalculation(state, totalMonthlyBurn, totalFunds);
-
-        return state;
-      }
-
-      // Update target calculation
-      function updateTargetCalculation(state, totalMonthlyBurn, totalFunds) {
-        const targetMonths = state.targetMonths || 12;
-        const required = totalMonthlyBurn * targetMonths;
-        const additional = Math.max(0, required - totalFunds);
-        const monthlySavingsRate = 500;
-        const monthsToSave = additional > 0 ? Math.ceil(additional / monthlySavingsRate) : 0;
-
-        displayEls.requiredSavings.textContent = formatCurrency(required);
-        displayEls.additionalSavings.textContent = formatCurrency(additional);
-
-        if (additional <= 0) {
-          displayEls.timeToSave.textContent = "You're already there!";
-        } else {
-          const years = Math.floor(monthsToSave / 12);
-          const remainingMonths = monthsToSave % 12;
-          let timeStr = "";
-          if (years > 0) {
-            timeStr += years + " year" + (years > 1 ? "s" : "");
-            if (remainingMonths > 0) timeStr += " ";
-          }
-          if (remainingMonths > 0 || years === 0) {
-            timeStr += remainingMonths + " month" + (remainingMonths !== 1 ? "s" : "");
-          }
-          displayEls.timeToSave.textContent = timeStr;
-        }
-
-        displayEls.targetResult.style.display = "block";
-      }
-
-      // Theme handling
-      function initTheme() {
-        const savedTheme = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme = savedTheme || (prefersDark ? "dark" : "light");
-        document.documentElement.dataset.theme = theme;
-        updateThemeIcon(theme);
-      }
-
-      function updateThemeIcon(theme) {
-        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
-      }
-
-      function toggleTheme() {
-        const current = document.documentElement.dataset.theme || "light";
-        const next = current === "light" ? "dark" : "light";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("theme", next);
-        updateThemeIcon(next);
-      }
-
-      // Show toast
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2000);
-      }
-
-      // Event listeners
-      Object.values(inputs).forEach(input => {
-        input.addEventListener("input", calculate);
-        input.addEventListener("change", () => saveState(getState()));
-      });
-
-      displayEls.targetMonths.addEventListener("input", calculate);
-      displayEls.targetMonths.addEventListener("change", () => saveState(getState()));
-
-      displayEls.calculateTarget.addEventListener("click", calculate);
-
-      themeToggle.addEventListener("click", toggleTheme);
-
-      helpBtn.addEventListener("click", () => helpModal.classList.add("active"));
-      closeHelp.addEventListener("click", () => helpModal.classList.remove("active"));
-      helpModal.addEventListener("click", (e) => {
-        if (e.target === helpModal) helpModal.classList.remove("active");
-      });
-
-      resetBtn.addEventListener("click", () => {
-        setState(defaults);
-        calculate();
-        saveState(getState());
-        showToast("Reset to defaults");
-      });
-
-      shareBtn.addEventListener("click", () => {
-        saveState(getState());
-        const url = window.location.href;
-        navigator.clipboard.writeText(url)
-          .then(() => showToast("Link copied to clipboard!"))
-          .catch(() => showToast("Failed to copy link"));
-      });
-
-      // Initialize
-      initTheme();
-      setState(loadState());
-      calculate();
-    })();
-  </script>
+  </main>
 </body>
 </html>

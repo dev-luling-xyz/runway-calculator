@@ -1,54 +1,34 @@
-# Runway Calculator
+# Runway Calculator (Agent-first)
 
-A simple calculator to help entrepreneurs and side project founders determine their financial runway—the amount of time they can survive without income.
+Deterministic personal startup runway calculator for AI Agents.  
+`formula_id: runway-1` — JSON in, JSON out. No human calculator UI.
 
-## Purpose
+## For Agents
 
-Building out of desperation leads to poor decisions. When you're broke, you're more likely to take shortcuts, spam people, and make choices that repel customers. This calculator helps you:
+1. Read [`agents.json`](./agents.json) and [`agent.md`](./agent.md)
+2. Call `POST /compute` or `GET /compute` (local preview), or `require('./compute.js').computeRunway(input)`
+3. Verify with [`fixtures.json`](./fixtures.json) (`npm test`)
 
-1. **Calculate your runway** - Know exactly how many months you can survive without income
-2. **Plan safe launch timing** - Understand when it's financially responsible to go all-in
-3. **Set savings targets** - See how much more you need to save before making the leap
+## Local preview
 
-## Features
+```bash
+cd public/runway-calculator
+npm test
+npm start   # http://127.0.0.1:8791 on this box (see LOCAL-RUNWAY.md)
+```
 
-- **Monthly expense tracker** - Input all your fixed costs (rent, food, utilities, etc.)
-- **Savings calculator** - Combine emergency funds and investments
-- **Side project costs** - Factor in business expenses like hosting, tools, and ads
-- **Visual status indicator** - Green (safe), Yellow (caution), Red (danger) based on runway
-- **Target calculator** - See how long until you reach your desired runway
+See `/workspace/dev.luling.xyz/LOCAL-RUNWAY.md`.
 
-## Status Guidelines
+## Status bands
 
-| Status | Runway | Recommendation |
-|--------|--------|----------------|
-| 🟢 Safe | 12+ months | Solid runway. Can consider part-time or focused building. |
-| 🟡 Caution | 6-12 months | Keep your job. Build during early morning hours. |
-| 🔴 Danger | < 6 months | Do NOT quit. Save more and build on the side. |
+| Status | Runway | Code |
+|--------|--------|------|
+| safe | ≥ 12 months | SAFE_SOLID |
+| caution | 6–11 months | CAUTION_KEEP_JOB |
+| danger | &lt; 6 months | DANGER_DO_NOT_QUIT |
 
-## Usage
+## Production
 
-1. Enter your monthly expenses (rent, food, utilities, etc.)
-2. Input your current savings and investments
-3. Add optional side project costs
-4. View your runway status and recommendation
-5. Use the target calculator to plan for safe launch
-
-## Philosophy
-
-> "The way I built my own thing was using the first 2 hours of the day in a different way to most people. Change how you use the first 2 hours of the day, transform your life."
->
-> — Tim Denning
-
-This calculator encourages building from a position of strength, not desperation. Keep your main income locked down, then build your online empire during early morning hours.
-
-## URL
-
-https://dev.luling.xyz/runway-calculator/
-
-## Tech Stack
-
-- Pure HTML, CSS, JavaScript
-- localStorage for persistence
-- URL parameters for sharing
-- No build step required
+Static contracts ship on Cloudflare Pages at  
+https://dev.luling.xyz/runway-calculator/  
+`/compute` needs the local Node server (or a future edge function); pure `compute.js` always works offline.
