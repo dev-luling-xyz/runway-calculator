@@ -16,17 +16,17 @@
       "endpoints": {
         "compute_post": {
           "method": "POST",
-          "path": "/compute",
+          "url": "https://dactyli.luling.xyz/runway-calculator/compute",
           "content_type": "application/json"
         },
         "compute_get": {
           "method": "GET",
-          "path": "/compute",
+          "url": "https://dactyli.luling.xyz/runway-calculator/compute",
           "query": "field=number for each input key"
         },
         "health": {
           "method": "GET",
-          "path": "/health"
+          "url": "https://dactyli.luling.xyz/healthz"
         }
       },
       "schemas": {

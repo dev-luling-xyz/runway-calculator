@@ -9,12 +9,12 @@
 - Input schema: schemas/input.json
 - Output schema: schemas/output.json
 - Fixtures (golden tests): fixtures.json
-- Health: /health (local preview server)
+- Health: https://dactyli.luling.xyz/healthz
 
 ## Compute
 
-- POST /compute  Content-Type: application/json
-- GET  /compute?rent=1000&emergency_fund=12000&...
+- POST https://dactyli.luling.xyz/runway-calculator/compute  Content-Type: application/json
+- GET  https://dactyli.luling.xyz/runway-calculator/compute?rent=1000&emergency_fund=12000&...
 - Or require('./compute.js').computeRunway(input) in Node
 
 ## Formula
