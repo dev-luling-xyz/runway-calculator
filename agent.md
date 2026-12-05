@@ -15,14 +15,14 @@ Use this when you need a **checkable number**, not a narrative estimate. Same in
 
 1. Read `agents.json` and `schemas/input.json`.
 2. Build a JSON object with any subset of the fields (defaults apply).
-3. `POST /compute` with that JSON, or `GET /compute?...` (local preview server), or call `computeRunway` from `compute.js` in Node.
+3. `POST https://dev.luling.xyz/api/runway-calculator/compute` with that JSON, `GET` the same URL with query params, or call `computeRunway` from `compute.js` in Node.
 4. Trust `result.*` for decisions; show `human_summary` to a human if needed.
 5. Verify against `fixtures.json` if you need to confirm formula behavior.
 
-### Example POST (local preview on :8791 (8790 is sand egress WS on this box))
+### Example POST
 
 ```bash
-curl -s -X POST http://127.0.0.1:8791/compute \
+curl -s -X POST https://dev.luling.xyz/api/runway-calculator/compute \
   -H 'Content-Type: application/json' \
   -d '{"rent":1000,"emergency_fund":12000}'
 ```
@@ -30,7 +30,7 @@ curl -s -X POST http://127.0.0.1:8791/compute \
 ### Example GET
 
 ```bash
-curl -s 'http://127.0.0.1:8791/compute?rent=1000&emergency_fund=12000'
+curl -s 'https://dev.luling.xyz/api/runway-calculator/compute?rent=1000&emergency_fund=12000'
 ```
 
 ## How to evaluate the result

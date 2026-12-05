@@ -155,8 +155,9 @@
     <p>
       Agent-first deterministic calculator for personal startup runway
       (months of funds ÷ monthly burn, status bands, and target savings plan).
-      No human calculator UI — Agents should call <code>POST /compute</code> or
-      <code>GET /compute</code> and read the machine contracts below.
+      No human calculator UI — Agents should call
+      <code>POST /api/runway-calculator/compute</code> or its GET form and read
+      the machine contracts below.
     </p>
     <ul>
       <li><a href="agents.json">agents.json</a> <span class="hint">— tool registry</span></li>
@@ -165,9 +166,15 @@
       <li><a href="schemas/input.json">schemas/input.json</a></li>
       <li><a href="schemas/output.json">schemas/output.json</a></li>
       <li><a href="fixtures.json">fixtures.json</a> <span class="hint">— golden tests</span></li>
-      <li><a href="/health">/health</a></li>
+      <li><a href="/api/runway-calculator/compute">/api/runway-calculator/compute</a> <span class="hint">— POST JSON or GET query</span></li>
+      <li><a href="/healthz">/healthz</a></li>
     </ul>
     <p class="meta">formula_id: <code>runway-1</code> · deterministic · version 1.0.0</p>
+    <p class="hint">
+      source: <a href="https://github.com/dev-luling-xyz/runway-calculator">github.com/dev-luling-xyz/runway-calculator</a>
+      <span data-stars-for="dev-luling-xyz/runway-calculator">★ —</span>
+    </p>
+
     <footer class="related">
       <span class="label">related</span>
       <nav>
@@ -179,5 +186,6 @@
       </nav>
     </footer>
   </main>
+  <script src="/stars.js" defer></script>
 </body>
 </html>

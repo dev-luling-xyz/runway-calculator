@@ -3,6 +3,7 @@
   "name": "startup-runway",
   "description": "Deterministic startup personal runway calculator for Agents. Computes months of runway from burn + funds, status (safe/caution/danger), recommendation code, and months to save toward a target. No UI required — JSON in, JSON out.",
   "homepage": "https://dev.luling.xyz/runway-calculator/",
+  "source": "https://github.com/dev-luling-xyz/runway-calculator",
   "llms_txt": "llms.txt",
   "agent_md": "agent.md",
   "tools": [
@@ -16,17 +17,17 @@
       "endpoints": {
         "compute_post": {
           "method": "POST",
-          "url": "https://dactyli.luling.xyz/runway-calculator/compute",
+          "url": "https://dev.luling.xyz/api/runway-calculator/compute",
           "content_type": "application/json"
         },
         "compute_get": {
           "method": "GET",
-          "url": "https://dactyli.luling.xyz/runway-calculator/compute",
+          "url": "https://dev.luling.xyz/api/runway-calculator/compute",
           "query": "field=number for each input key"
         },
         "health": {
           "method": "GET",
-          "url": "https://dactyli.luling.xyz/healthz"
+          "url": "https://dev.luling.xyz/healthz"
         }
       },
       "schemas": {
